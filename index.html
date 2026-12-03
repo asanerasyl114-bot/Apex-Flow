@@ -203,7 +203,7 @@
       font-weight: 800;
     }
 
-    #total { color: var(--orange-dark); font-size: 25px; font-variant-numeric: tabular-nums; }
+    #total, #revenue { color: var(--orange-dark); font-size: 25px; font-variant-numeric: tabular-nums; }
     .actions { display: grid; grid-template-columns: 1fr 150px; gap: 10px; }
 
     .action-button {
@@ -222,6 +222,8 @@
     #confirmButton:hover { background: var(--orange-dark); }
     #clearButton { background: var(--mint); color: var(--mint-ink); }
     #clearButton:hover { background: #c5ebd8; }
+    #undoButton { width: 100%; margin-top: 10px; background: #fff0cf; color: #986312; }
+    #undoButton:hover { background: #ffe6ad; }
 
     #message { min-height: 24px; margin: 13px 0 0; font-weight: 800; }
     .error { color: var(--danger); }
@@ -238,7 +240,7 @@
       filter: drop-shadow(0 8px 10px rgba(76, 57, 37, .13));
       font-family: "Courier New", monospace;
       line-height: 1.55;
-      clip-path: polygon(0 0, 100% 0, 100% 96%, 97% 100%, 94% 96%, 91% 100%, 88% 96%, 85% 100%, 82% 96%, 79% 100%, 76% 96%, 73% 100%, 70% 96%, 67% 100%, 64% 96%, 61% 100%, 58% 96%, 55% 100%, 52% 96%, 49% 100%, 46% 96%, 43% 100%, 40% 96%, 37% 100%, 34% 96%, 31% 100%, 28% 96%, 25% 100%, 22% 96%, 19% 100%, 16% 96%, 13% 100%, 10% 96%, 7% 100%, 4% 96%, 0 100%);
+      clip-path: polygon(0 0, 100% 0, 100% 96%, 97% 100%, 94% 96%, 91% 100%, 88% 96%, 85% 100%, 82% 96%, 79% 100%, 76% 96%, 73% 100%, 70% 96%, 67% 100%, 64% 96%, 61% 100%, 58% 96%, 55% 100%, 52% 96%, 49% 100%, 46% 96%, 43% 100%, 40% 96%, 37% 100%, 34% 96%, 31% 100%, 28% 96%, 25% 100%, 22% 96%, 19% 100%, 16% 96%, 13% 100%, 10% 96%, 7% 100%, 4% 96%, 1% 100%, 0 96%);
     }
 
     #receipt.visible { display: block; animation: receipt-in .35s ease-out both; }
@@ -317,10 +319,15 @@
         <span>Итого</span>
         <span id="total">0 тг</span>
       </div>
+      <div class="total">
+        <span>Выручка смены</span>
+        <span id="revenue">0 тг</span>
+      </div>
       <div class="actions">
         <button class="action-button" id="confirmButton" type="button">✨ Подтвердить покупку</button>
         <button class="action-button" id="clearButton" type="button">Очистить</button>
       </div>
+      <button class="action-button" id="undoButton" type="button" hidden>↩️ Отменить последний чек</button>
       <p id="message" aria-live="polite"></p>
       <div id="receipt" aria-live="polite"></div>
     </section>
@@ -334,11 +341,15 @@
     ];
 
     const cart = Object.fromEntries(products.map(product => [product.id, 0]));
+    let shiftRevenue = 0;
+    let lastSale = null;
     const productsElement = document.getElementById("products");
     const basketListElement = document.getElementById("basketList");
     const totalElement = document.getElementById("total");
+    const revenueElement = document.getElementById("revenue");
     const messageElement = document.getElementById("message");
     const receiptElement = document.getElementById("receipt");
+    const undoButton = document.getElementById("undoButton");
 
     function stockStatus(stock) {
       if (stock === 0) return { label: "Распродано", className: "sold-out" };
@@ -387,6 +398,10 @@
         return `<div class="basket-row"><span>${product.emoji} ${product.name} × ${cart[product.id]}</span><strong>${sum} тг</strong></div>`;
       }).join("");
       totalElement.textContent = `${total} тг`;
+    }
+
+    function renderRevenue() {
+      revenueElement.textContent = `${shiftRevenue} тг`;
     }
 
     function clearStatus() {
@@ -495,11 +510,35 @@
 
       const total = selected.reduce((sum, product) => sum + cart[product.id] * product.price, 0);
       makeReceipt(selected, total);
+      lastSale = {
+        total,
+        items: selected.map(product => ({ id: product.id, quantity: cart[product.id] }))
+      };
       selected.forEach(product => { product.stock -= cart[product.id]; });
+      shiftRevenue += total;
+      renderRevenue();
+      undoButton.hidden = false;
       messageElement.textContent = "Покупка оформлена — спасибо! 🎉";
       messageElement.className = "success";
       launchConfetti();
       clearCart();
+    });
+
+    undoButton.addEventListener("click", () => {
+      if (!lastSale) return;
+      lastSale.items.forEach(item => {
+        const product = products.find(candidate => candidate.id === item.id);
+        if (product) product.stock += item.quantity;
+      });
+      shiftRevenue -= lastSale.total;
+      lastSale = null;
+      undoButton.hidden = true;
+      clearStatus();
+      renderRevenue();
+      renderProducts();
+      renderBasket();
+      messageElement.textContent = "Последний чек отменён — товары возвращены на склад";
+      messageElement.className = "success";
     });
 
     document.getElementById("clearButton").addEventListener("click", () => {
@@ -509,6 +548,7 @@
 
     renderProducts();
     renderBasket();
+    renderRevenue();
   </script>
 </body>
 </html>
