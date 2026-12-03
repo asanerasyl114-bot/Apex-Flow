@@ -3,472 +3,502 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Apex Flow</title>
+  <meta name="theme-color" content="#fff7ed">
+  <title>Касса школьной ярмарки — Apex Flow</title>
   <style>
     :root {
-      --blue: #3157d5;
-      --blue-dark: #2442a8;
-      --light-blue: #edf3ff;
-      --text: #172033;
-      --muted: #667085;
-      --border: #dde4ef;
-      --background: #f5f7fb;
-      --danger: #c93434;
-      --success: #14804a;
+      --ink: #3d3028;
+      --muted: #85786f;
+      --paper: #fffdf9;
+      --background: #fff7ed;
+      --orange: #f47b35;
+      --orange-dark: #d95c20;
+      --mint: #d9f3e7;
+      --mint-ink: #217450;
+      --border: #f0dfce;
+      --danger: #bd3b32;
+      --shadow: 0 12px 30px rgba(111, 75, 43, 0.09);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--background);
-      color: var(--text);
-      font-family: Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 2%, rgba(255, 213, 171, .48), transparent 28rem),
+        radial-gradient(ellipse at 92% 18%, rgba(190, 237, 215, .42), transparent 24rem),
+        var(--background);
+      font-family: "Trebuchet MS", Arial, sans-serif;
     }
 
+    button { font: inherit; }
+
     .container {
-      width: min(100% - 24px, 960px);
+      width: min(100% - 28px, 1020px);
       margin: 0 auto;
-      padding: 28px 0;
+      padding: 28px 0 48px;
     }
 
     .header {
-      margin-bottom: 20px;
+      position: relative;
+      margin-bottom: 24px;
+      padding: 22px 16px 18px;
       text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+      padding: 7px 12px;
+      border: 1px solid #f4d2b6;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, .8);
+      color: var(--orange-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .04em;
+      text-transform: uppercase;
     }
 
     .header h1 {
       margin: 0;
-      font-size: clamp(26px, 5vw, 38px);
+      font-size: clamp(29px, 6vw, 46px);
+      line-height: 1.08;
+      letter-spacing: -.04em;
     }
 
-    .header p {
-      margin: 8px 0 0;
-      color: var(--muted);
-    }
+    .header p { margin: 10px 0 0; color: var(--muted); font-size: 16px; }
 
     .products {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
     }
 
-    .card,
-    .basket {
-      background: white;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(41, 56, 86, 0.08);
+    .card, .basket {
+      border: 1px solid rgba(232, 210, 188, .85);
+      border-radius: 22px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
     }
 
     .card {
       overflow: hidden;
+      transition: transform .18s ease, box-shadow .18s ease;
     }
 
-    .card-body {
-      padding: 18px;
+    .card:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(111, 75, 43, .13); }
+
+    .product-art {
+      display: grid;
+      min-height: 132px;
+      place-items: center;
+      background: linear-gradient(135deg, #ffecd9, #fff4e8 55%, #e4f6ed);
+      font-size: 66px;
+      line-height: 1;
     }
 
-    .product-name {
-      margin: 0 0 12px;
-      font-size: 21px;
+    .card-body { padding: 17px; }
+
+    .product-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
     }
+
+    .product-name { margin: 0; font-size: 21px; }
+
+    .stock-badge {
+      flex: 0 0 auto;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: #e4f5e9;
+      color: #267345;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .stock-badge.low { background: #fff0cf; color: #986312; }
+    .stock-badge.sold-out { background: #fbe2df; color: #a3362f; }
 
     .product-info {
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
       color: var(--muted);
+      font-size: 14px;
     }
 
-    .product-info strong {
-      color: var(--text);
-    }
-
-    .quantity-label {
-      display: block;
-      margin-top: 16px;
-      font-weight: 700;
-    }
+    .product-info strong { color: var(--ink); font-size: 16px; }
+    .quantity-label { display: block; margin-top: 17px; font-size: 13px; font-weight: 800; }
 
     .quantity-control {
       display: grid;
-      grid-template-columns: 42px 1fr 42px;
-      gap: 8px;
+      grid-template-columns: 56px 1fr 56px;
+      align-items: center;
+      gap: 10px;
       margin-top: 8px;
-    }
-
-    .quantity-control button,
-    .quantity-control input {
-      height: 44px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: white;
-      font-size: 18px;
-      text-align: center;
+      padding: 6px;
+      border-radius: 16px;
+      background: #fff4e8;
     }
 
     .quantity-control button {
-      color: var(--blue);
-      font-weight: bold;
+      width: 56px;
+      height: 54px;
+      border: 0;
+      border-radius: 13px;
+      background: white;
+      color: var(--orange-dark);
+      box-shadow: 0 2px 6px rgba(111, 75, 43, .09);
+      font-size: 27px;
+      font-weight: 800;
       cursor: pointer;
+      touch-action: manipulation;
+      transition: transform .12s ease, background .12s ease;
     }
 
-    .quantity-control button:hover {
-      background: var(--light-blue);
+    .quantity-control button:hover:not(:disabled) { background: #ffe3c9; }
+    .quantity-control button:active:not(:disabled) { transform: scale(.94); }
+    .quantity-control button:disabled { color: #cbbeb1; box-shadow: none; cursor: not-allowed; }
+
+    .quantity-value {
+      min-width: 24px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
     }
 
-    .quantity-control input::-webkit-inner-spin-button {
-      display: none;
-    }
-
-    .basket {
-      margin-top: 18px;
-      padding: 20px;
-    }
-
-    .basket-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .basket h2 {
-      margin: 0;
-    }
-
-    #basketList {
-      margin-top: 14px;
-    }
+    .basket { margin-top: 20px; padding: 22px; }
+    .basket-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .basket h2 { margin: 0; font-size: 24px; }
+    .basket-hint { color: var(--muted); font-size: 13px; }
+    #basketList { margin-top: 14px; }
 
     .empty {
-      padding: 16px;
-      border: 1px dashed var(--border);
-      border-radius: 10px;
+      padding: 18px;
+      border: 1px dashed #e8d2bc;
+      border-radius: 14px;
       color: var(--muted);
       text-align: center;
     }
 
-    .basket-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 0;
-      border-bottom: 1px solid #edf0f5;
-    }
+    .basket-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 2px; border-bottom: 1px dashed #eadfd3; }
+    .basket-row strong { white-space: nowrap; }
 
     .total {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin: 18px 0;
-      font-size: 21px;
-      font-weight: bold;
+      font-size: 19px;
+      font-weight: 800;
     }
 
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 150px;
-      gap: 10px;
-    }
+    #total { color: var(--orange-dark); font-size: 25px; font-variant-numeric: tabular-nums; }
+    .actions { display: grid; grid-template-columns: 1fr 150px; gap: 10px; }
 
     .action-button {
-      height: 48px;
+      min-height: 54px;
       border: 0;
-      border-radius: 10px;
+      border-radius: 15px;
       font-size: 16px;
-      font-weight: bold;
+      font-weight: 900;
       cursor: pointer;
+      touch-action: manipulation;
+      transition: transform .14s ease, background .14s ease;
     }
 
-    #confirmButton {
-      background: var(--blue);
-      color: white;
-    }
+    .action-button:active { transform: scale(.98); }
+    #confirmButton { background: var(--orange); color: white; box-shadow: 0 6px 14px rgba(244, 123, 53, .25); }
+    #confirmButton:hover { background: var(--orange-dark); }
+    #clearButton { background: var(--mint); color: var(--mint-ink); }
+    #clearButton:hover { background: #c5ebd8; }
 
-    #confirmButton:hover {
-      background: var(--blue-dark);
-    }
-
-    #clearButton {
-      background: #edf0f5;
-      color: var(--text);
-    }
-
-    #message {
-      min-height: 24px;
-      margin: 14px 0 0;
-      font-weight: bold;
-    }
-
-    .error {
-      color: var(--danger);
-    }
-
-    .success {
-      color: var(--success);
-    }
+    #message { min-height: 24px; margin: 13px 0 0; font-weight: 800; }
+    .error { color: var(--danger); }
+    .success { color: var(--mint-ink); }
 
     #receipt {
       display: none;
-      margin-top: 14px;
-      padding: 18px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fafbfe;
-      white-space: pre-line;
-      font-family: monospace;
-      line-height: 1.6;
+      position: relative;
+      max-width: 440px;
+      margin: 24px auto 4px;
+      padding: 23px 22px 27px;
+      background: #fffefb;
+      color: #40382f;
+      filter: drop-shadow(0 8px 10px rgba(76, 57, 37, .13));
+      font-family: "Courier New", monospace;
+      line-height: 1.55;
+      clip-path: polygon(0 0, 100% 0, 100% 96%, 97% 100%, 94% 96%, 91% 100%, 88% 96%, 85% 100%, 82% 96%, 79% 100%, 76% 96%, 73% 100%, 70% 96%, 67% 100%, 64% 96%, 61% 100%, 58% 96%, 55% 100%, 52% 96%, 49% 100%, 46% 96%, 43% 100%, 40% 96%, 37% 100%, 34% 96%, 31% 100%, 28% 96%, 25% 100%, 22% 96%, 19% 100%, 16% 96%, 13% 100%, 10% 96%, 7% 100%, 4% 96%, 0 100%);
     }
 
-    #receipt.visible {
-      display: block;
+    #receipt.visible { display: block; animation: receipt-in .35s ease-out both; }
+    .receipt-title { margin: 0; text-align: center; font-size: 20px; letter-spacing: .12em; }
+    .receipt-subtitle { margin: 2px 0 14px; color: #756b60; text-align: center; font-size: 12px; }
+    .receipt-divider { margin: 10px 0; border-top: 1px dashed #a99c8d; }
+    .receipt-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; }
+    .receipt-line { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; font-size: 13px; }
+    .receipt-line span:last-child { white-space: nowrap; }
+    .receipt-total { font-weight: 900; font-size: 15px; }
+    .receipt-footer { margin: 14px 0 0; text-align: center; font-size: 12px; }
+
+    .confetti-piece {
+      position: fixed;
+      z-index: 20;
+      top: -14px;
+      left: var(--x);
+      width: 9px;
+      height: 13px;
+      border-radius: 2px;
+      pointer-events: none;
+      background: var(--color);
+      animation: confetti-fall var(--duration) cubic-bezier(.2,.7,.35,1) forwards;
     }
 
-    @media (max-width: 700px) {
-      .container {
-        width: min(100% - 16px, 960px);
-        padding: 16px 0;
-      }
+    @keyframes confetti-fall {
+      to { transform: translate3d(var(--drift), 105vh, 0) rotate(var(--spin)); opacity: 0; }
+    }
 
-      .products {
-        grid-template-columns: 1fr;
-      }
+    @keyframes receipt-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-      .actions {
-        grid-template-columns: 1fr;
-      }
+    @media (max-width: 760px) {
+      .container { width: min(100% - 20px, 600px); padding-top: 12px; }
+      .header { margin-bottom: 14px; padding: 16px 8px 12px; }
+      .products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+      .product-art { min-height: 105px; font-size: 54px; }
+      .card-body { padding: 13px; }
+      .product-name { font-size: 18px; }
+      .product-heading { align-items: center; flex-direction: column; }
+      .quantity-control { grid-template-columns: 48px 1fr 48px; gap: 6px; }
+      .quantity-control button { width: 48px; height: 50px; }
+      .basket { padding: 17px; }
+      .basket-hint { display: none; }
+      .actions { grid-template-columns: 1fr; }
+      #clearButton { min-height: 48px; }
+    }
 
-      .basket {
-        padding: 16px;
-      }
+    @media (max-width: 380px) {
+      .products { grid-template-columns: 1fr; }
+      .product-heading { align-items: flex-start; flex-direction: row; }
+      .product-art { min-height: 115px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
   <main class="container">
     <header class="header">
-      <h1>добро пожаловать Apex Flow</h1>
-      <p>Выберите товары и оформите покупку</p>
+      <div class="eyebrow">🎉 Школьная ярмарка</div>
+      <h1>Касса добрых дел</h1>
+      <p>Выбирайте поделки — хорошее настроение в подарок!</p>
     </header>
 
-    <section class="products" id="products"></section>
+    <section class="products" id="products" aria-label="Товары ярмарки"></section>
 
-    <section class="basket">
+    <section class="basket" aria-labelledby="basketTitle">
       <div class="basket-header">
-        <h2>Корзина</h2>
+        <h2 id="basketTitle">🧺 Корзина</h2>
+        <span class="basket-hint">Готово к оформлению</span>
       </div>
-
-      <div id="basketList"></div>
+      <div id="basketList" aria-live="polite"></div>
       <div class="total">
         <span>Итого</span>
         <span id="total">0 тг</span>
       </div>
-
       <div class="actions">
-        <button class="action-button" id="confirmButton" type="button">
-          Подтвердить покупку
-        </button>
-        <button class="action-button" id="clearButton" type="button">
-          Очистить
-        </button>
+        <button class="action-button" id="confirmButton" type="button">✨ Подтвердить покупку</button>
+        <button class="action-button" id="clearButton" type="button">Очистить</button>
       </div>
-
       <p id="message" aria-live="polite"></p>
-      <div id="receipt"></div>
+      <div id="receipt" aria-live="polite"></div>
     </section>
   </main>
 
   <script>
     const products = [
-      { id: "postcard", name: "Открытка", price: 300, stock: 5 },
-      { id: "badge", name: "Значок", price: 500, stock: 3 },
-      { id: "bookmark", name: "Закладка", price: 150, stock: 4 }
+      { id: "postcard", name: "Открытка", emoji: "💌", price: 300, stock: 5 },
+      { id: "badge", name: "Значок", emoji: "⭐", price: 500, stock: 3 },
+      { id: "bookmark", name: "Закладка", emoji: "🔖", price: 150, stock: 4 }
     ];
 
-    const cart = {
-      postcard: 0,
-      badge: 0,
-      bookmark: 0
-    };
-
+    const cart = Object.fromEntries(products.map(product => [product.id, 0]));
     const productsElement = document.getElementById("products");
     const basketListElement = document.getElementById("basketList");
     const totalElement = document.getElementById("total");
     const messageElement = document.getElementById("message");
     const receiptElement = document.getElementById("receipt");
 
+    function stockStatus(stock) {
+      if (stock === 0) return { label: "Распродано", className: "sold-out" };
+      if (stock <= 2) return { label: "Мало", className: "low" };
+      return { label: "В наличии", className: "" };
+    }
+
     function renderProducts() {
-      productsElement.innerHTML = "";
-
-      products.forEach(product => {
-        const card = document.createElement("article");
-        card.className = "card";
-        card.innerHTML = `
-          <div class="card-body">
-            <h2 class="product-name">${product.name}</h2>
-            <div class="product-info">
-              <span>Цена</span>
-              <strong>${product.price} тг</strong>
+      productsElement.innerHTML = products.map(product => {
+        const status = stockStatus(product.stock);
+        const quantity = cart[product.id];
+        return `
+          <article class="card">
+            <div class="product-art" aria-hidden="true">${product.emoji}</div>
+            <div class="card-body">
+              <div class="product-heading">
+                <h2 class="product-name">${product.name}</h2>
+                <span class="stock-badge ${status.className}" aria-label="${status.label}, ${product.stock} штук">${status.label}</span>
+              </div>
+              <div class="product-info"><span>Цена</span><strong>${product.price} тг</strong></div>
+              <div class="product-info"><span>Остаток</span><strong>${product.stock} шт.</strong></div>
+              <span class="quantity-label">Количество</span>
+              <div class="quantity-control">
+                <button type="button" data-action="minus" data-id="${product.id}" aria-label="Уменьшить количество: ${product.name}" ${quantity === 0 ? "disabled" : ""}>−</button>
+                <span class="quantity-value" aria-label="Выбрано ${quantity} штук">${quantity}</span>
+                <button type="button" data-action="plus" data-id="${product.id}" aria-label="Добавить: ${product.name}" ${quantity >= product.stock ? "disabled" : ""}>+</button>
+              </div>
             </div>
-            <div class="product-info">
-              <span>На столе</span>
-              <strong><span id="stock-${product.id}">${product.stock}</span> шт.</strong>
-            </div>
-            <label class="quantity-label" for="quantity-${product.id}">
-              Количество
-            </label>
-            <div class="quantity-control">
-              <button type="button" data-action="minus" data-id="${product.id}">−</button>
-              <input
-                id="quantity-${product.id}"
-                type="number"
-                min="0"
-                step="1"
-                value="${cart[product.id]}"
-              >
-              <button type="button" data-action="plus" data-id="${product.id}">+</button>
-            </div>
-          </div>
+          </article>
         `;
-        productsElement.appendChild(card);
-
-        const input = card.querySelector("input");
-
-        input.addEventListener("input", () => {
-          let quantity = Number.parseInt(input.value, 10);
-
-          if (!Number.isInteger(quantity) || quantity < 0) {
-            quantity = 0;
-          }
-
-          cart[product.id] = quantity;
-          input.value = quantity;
-          clearStatus();
-          renderBasket();
-        });
-      });
-
-      document.querySelectorAll("[data-action]").forEach(button => {
-        button.addEventListener("click", () => {
-          const productId = button.dataset.id;
-          const input = document.getElementById(`quantity-${productId}`);
-          let quantity = cart[productId];
-
-          if (button.dataset.action === "plus") {
-            quantity++;
-          } else {
-            quantity = Math.max(0, quantity - 1);
-          }
-
-          cart[productId] = quantity;
-          input.value = quantity;
-          clearStatus();
-          renderBasket();
-        });
-      });
+      }).join("");
     }
 
     function renderBasket() {
       const selected = products.filter(product => cart[product.id] > 0);
-
       if (selected.length === 0) {
-        basketListElement.innerHTML =
-          '<div class="empty">Корзина пуста</div>';
+        basketListElement.innerHTML = '<div class="empty">Корзина пока пустая — добавьте что-нибудь праздничное 😊</div>';
         totalElement.textContent = "0 тг";
         return;
       }
 
-      basketListElement.innerHTML = "";
       let total = 0;
-
-      selected.forEach(product => {
-        const quantity = cart[product.id];
-        const sum = quantity * product.price;
+      basketListElement.innerHTML = selected.map(product => {
+        const sum = cart[product.id] * product.price;
         total += sum;
-
-        basketListElement.insertAdjacentHTML(
-          "beforeend",
-          `
-            <div class="basket-row">
-              <span>${product.name} × ${quantity}</span>
-              <strong>${sum} тг</strong>
-            </div>
-          `
-        );
-      });
-
+        return `<div class="basket-row"><span>${product.emoji} ${product.name} × ${cart[product.id]}</span><strong>${sum} тг</strong></div>`;
+      }).join("");
       totalElement.textContent = `${total} тг`;
     }
 
     function clearStatus() {
       messageElement.textContent = "";
       messageElement.className = "";
-      receiptElement.textContent = "";
+      receiptElement.replaceChildren();
       receiptElement.className = "";
     }
 
     function clearCart() {
-      products.forEach(product => {
-        cart[product.id] = 0;
-      });
-
+      products.forEach(product => { cart[product.id] = 0; });
       renderProducts();
       renderBasket();
     }
 
+    function makeReceipt(selected, total) {
+      const now = new Date();
+      const date = new Intl.DateTimeFormat("ru-RU", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      }).format(now);
+      const title = document.createElement("h3");
+      title.className = "receipt-title";
+      title.textContent = "ЧЕК ЯРМАРКИ";
+      const subtitle = document.createElement("p");
+      subtitle.className = "receipt-subtitle";
+      subtitle.textContent = "Школьная ярмарка · Apex Flow";
+      const meta = document.createElement("div");
+      meta.className = "receipt-meta";
+      meta.innerHTML = `<span>Покупка</span><time>${date}</time>`;
+      const divider = () => {
+        const line = document.createElement("div");
+        line.className = "receipt-divider";
+        return line;
+      };
+
+      receiptElement.replaceChildren(title, subtitle, divider(), meta, divider());
+      selected.forEach(product => {
+        const line = document.createElement("div");
+        line.className = "receipt-line";
+        const item = document.createElement("span");
+        item.textContent = `${product.name} × ${cart[product.id]}`;
+        const price = document.createElement("span");
+        price.textContent = `${cart[product.id] * product.price} тг`;
+        line.append(item, price);
+        receiptElement.appendChild(line);
+      });
+      const totalLine = document.createElement("div");
+      totalLine.className = "receipt-line receipt-total";
+      totalLine.innerHTML = `<span>ИТОГО</span><span>${total} тг</span>`;
+      const footer = document.createElement("p");
+      footer.className = "receipt-footer";
+      footer.textContent = "Спасибо за покупку!\nХорошего дня и яркого настроения 💛";
+      receiptElement.append(divider(), totalLine, divider(), footer);
+      receiptElement.className = "visible";
+    }
+
+    function launchConfetti() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const colors = ["#f47b35", "#77c99a", "#f5c84b", "#e98fb5", "#75b9df"];
+      for (let i = 0; i < 42; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti-piece";
+        piece.setAttribute("aria-hidden", "true");
+        piece.style.setProperty("--x", `${Math.random() * 100}vw`);
+        piece.style.setProperty("--drift", `${(Math.random() - .5) * 220}px`);
+        piece.style.setProperty("--spin", `${Math.random() * 900 - 450}deg`);
+        piece.style.setProperty("--duration", `${1.4 + Math.random() * 1.2}s`);
+        piece.style.setProperty("--color", colors[Math.floor(Math.random() * colors.length)]);
+        document.body.appendChild(piece);
+        piece.addEventListener("animationend", () => piece.remove(), { once: true });
+      }
+    }
+
+    productsElement.addEventListener("click", event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+      const product = products.find(item => item.id === button.dataset.id);
+      if (!product) return;
+      if (button.dataset.action === "plus") {
+        cart[product.id] = Math.min(product.stock, cart[product.id] + 1);
+      } else {
+        cart[product.id] = Math.max(0, cart[product.id] - 1);
+      }
+      clearStatus();
+      renderProducts();
+      renderBasket();
+    });
+
     document.getElementById("confirmButton").addEventListener("click", () => {
       clearStatus();
-
       const selected = products.filter(product => cart[product.id] > 0);
-
       if (selected.length === 0) {
-        messageElement.textContent = "Пустая корзина не оформляется";
+        messageElement.textContent = "Пустую корзину оформить нельзя — выберите товар";
         messageElement.className = "error";
         return;
       }
 
-      const unavailable = selected.find(
-        product => cart[product.id] > product.stock
-      );
-
+      const unavailable = selected.find(product => cart[product.id] > product.stock);
       if (unavailable) {
-        messageElement.textContent =
-          `Недостаточно товара: ${unavailable.name}. Доступно ${unavailable.stock} шт.`;
+        messageElement.textContent = `Недостаточно товара: ${unavailable.name}. Доступно ${unavailable.stock} шт.`;
         messageElement.className = "error";
+        renderProducts();
         return;
       }
 
-      let total = 0;
-      let receipt = "ЧЕК\n";
-
-      selected.forEach(product => {
-        const quantity = cart[product.id];
-        const sum = quantity * product.price;
-        total += sum;
-        receipt += `${product.name} × ${quantity} — ${sum} тг\n`;
-      });
-
-      receipt += `\nИтого: ${total} тг`;
-
-      selected.forEach(product => {
-        product.stock -= cart[product.id];
-      });
-
-      products.forEach(product => {
-        document.getElementById(`stock-${product.id}`).textContent =
-          product.stock;
-      });
-
-      receiptElement.textContent = receipt;
-      receiptElement.className = "visible";
-      messageElement.textContent = "Покупка оформлена";
+      const total = selected.reduce((sum, product) => sum + cart[product.id] * product.price, 0);
+      makeReceipt(selected, total);
+      selected.forEach(product => { product.stock -= cart[product.id]; });
+      messageElement.textContent = "Покупка оформлена — спасибо! 🎉";
       messageElement.className = "success";
-
+      launchConfetti();
       clearCart();
     });
 
